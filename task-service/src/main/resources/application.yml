@@ -1,0 +1,46 @@
+# =============================================================================
+# TASK SERVICE - Spring Boot Configuration
+# =============================================================================
+# This microservice manages projects, tasks, and comments. It uses a separate
+# PostgreSQL database (task_db) from the auth-service. JWT secret must match
+# auth-service so that tokens issued there can be validated here.
+# =============================================================================
+
+spring:
+  application:
+    name: task-service
+
+  # ---------------------------------------------------------------------------
+  # Data Source: connection to the task database (task_db).
+  # Port 5433 is used when both DBs run on the same host (auth_db on 5432, task_db on 5433).
+  # ---------------------------------------------------------------------------
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5433}/task_db
+    username: ${POSTGRES_USER:task_user}
+    password: ${POSTGRES_PASSWORD:task_secret}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    open-in-view: false
+
+# Task service listens on 8082 so it can run alongside auth-service (8081).
+server:
+  port: ${SERVER_PORT:8082}
+
+# Must be identical to auth-service JWT secret so we can verify tokens.
+jwt:
+  secret: ${JWT_SECRET:task-management-jwt-secret-key-min-256-bits-for-hs256-algorithm}
+
+logging:
+  level:
+    com.taskmgmt: DEBUG
+    org.springframework.security: INFO

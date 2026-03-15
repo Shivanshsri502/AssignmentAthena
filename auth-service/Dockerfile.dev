@@ -1,0 +1,10 @@
+# Use non-alpine image for multi-arch (Apple Silicon arm64) support
+FROM eclipse-temurin:17-jdk
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# For hot-reloading development, we don't COPY the files here.
+# Instead, docker-compose will "mount" the local folder directly into /app.
+# When the container starts, it will just run this command.
+CMD ["./gradlew", "bootRun"]

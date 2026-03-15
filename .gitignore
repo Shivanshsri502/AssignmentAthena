@@ -1,0 +1,48 @@
+# Build outputs
+**/build/
+**/bin/
+**/out/
+**/target/
+**/dist/
+.gradle/
+.gradle-bootstrap/
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# IDE / Editor
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env and secrets (keep .env.example if you have one)
+.env
+.env.local
+.env.*.local
+*.env
+
+# Logs
+*.log
+logs/
+
+# Spring Boot
+**/application-local.yml
+**/application-dev.yml
+
+# Frontend
+frontend/dist/
+*.local
+
+# Misc
+*.class
+*.jar
+*.war
+!gradle/wrapper/gradle-wrapper.jar

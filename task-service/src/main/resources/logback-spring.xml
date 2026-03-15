@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  logback-spring.xml — Task Service console logging configuration.
+
+  [TASK] tag distinguishes task-service output from auth-service output
+  when both are running in separate terminal tabs / windows.
+-->
+<configuration>
+
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+  <property name="CONSOLE_LOG_PATTERN"
+            value="%clr(%d{HH:mm:ss.SSS}){faint} %clr(%5p) %clr([TASK]){green} %clr(%-40.40logger{36}){cyan} : %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"/>
+
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <logger name="com.taskmgmt.task"          level="DEBUG"/>
+  <logger name="org.springframework.security" level="INFO"/>
+  <logger name="org.springframework.web"    level="DEBUG"/>
+  <logger name="org.springframework.web.filter.CommonsRequestLoggingFilter" level="DEBUG"/>
+  <logger name="org.hibernate.SQL"          level="INFO"/>
+  <logger name="org.hibernate.type"         level="INFO"/>
+
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+
+</configuration>

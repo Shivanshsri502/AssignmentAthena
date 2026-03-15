@@ -1,0 +1,74 @@
+# =============================================================================
+# AUTH SERVICE - Spring Boot Configuration
+# =============================================================================
+# This file configures the Authentication microservice: database connection,
+# JPA/Hibernate behavior, server port, JWT settings, and logging levels.
+# Values can be overridden by environment variables (e.g. POSTGRES_HOST, JWT_SECRET).
+# =============================================================================
+
+spring:
+  # Logical name of this application (used in logs and actuator).
+  application:
+    name: auth-service
+
+  # ---------------------------------------------------------------------------
+  # Data Source: connection to the PostgreSQL database (auth_db).
+  # The auth service uses a dedicated database for users; the task service
+  # uses a separate database (task_db) on a different port.
+  # ---------------------------------------------------------------------------
+  datasource:
+    # JDBC URL. Default: localhost:5432. Use env vars when running in Docker.
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/auth_db
+    username: ${POSTGRES_USER:auth_user}
+    password: ${POSTGRES_PASSWORD:auth_secret}
+    driver-class-name: org.postgresql.Driver
+    # HikariCP is the default connection pool. Larger pool = more concurrent DB connections.
+    hikari:
+      maximum-pool-size: 10
+
+  # ---------------------------------------------------------------------------
+  # JPA / Hibernate: how we talk to the database and manage schema.
+  # ---------------------------------------------------------------------------
+  jpa:
+    hibernate:
+      # 'update': on startup, Hibernate creates or updates tables to match entities.
+      # Use 'validate' or 'none' in production if you manage schema separately.
+      ddl-auto: update
+    # Set to true only for debugging SQL; leave false in production.
+    show-sql: false
+    properties:
+      hibernate:
+        # Tells Hibernate to use PostgreSQL-specific SQL where needed.
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        # Pretty-print SQL when show-sql is true (for readability).
+        format_sql: true
+    # Keep false to avoid lazy-loading issues outside transactions.
+    open-in-view: false
+
+# ---------------------------------------------------------------------------
+# Server: which port this service listens on.
+# Auth service runs on 8081 so it does not conflict with task-service (8082).
+# ---------------------------------------------------------------------------
+server:
+  port: ${SERVER_PORT:8081}
+
+# ---------------------------------------------------------------------------
+# JWT (JSON Web Token) settings.
+# The same secret MUST be used in the task-service so it can validate tokens
+# issued by this service. Use a long, random secret in production (min 256 bits for HS256).
+# ---------------------------------------------------------------------------
+jwt:
+  secret: ${JWT_SECRET:task-management-jwt-secret-key-min-256-bits-for-hs256-algorithm}
+  access-expiration-ms: ${JWT_ACCESS_EXPIRATION_MS:90000}
+  refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000}
+
+notification-service:
+  url: ${NOTIFICATION_SERVICE_URL:http://localhost:8083}
+
+# ---------------------------------------------------------------------------
+# Logging: control verbosity of application and framework logs.
+# ---------------------------------------------------------------------------
+logging:
+  level:
+    com.taskmgmt: DEBUG
+    org.springframework.security: INFO

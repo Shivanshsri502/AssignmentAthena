@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  logback-spring.xml — Auth Service console logging configuration.
+
+  Uses Spring Boot's color-aware ConsoleAppender so log levels are color-coded
+  in any terminal that supports ANSI escape codes (iTerm, macOS Terminal, Cursor).
+
+  Log format per line:
+    HH:mm:ss.SSS  LEVEL  [AUTH]  logger-name  :  message
+    e.g.
+    12:34:56.789  INFO   [AUTH]  c.t.auth.service.AuthService  : User registered: alice@example.com
+-->
+<configuration>
+
+  <!-- Spring Boot's default color-aware pattern variables -->
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+  <!-- Custom pattern — [AUTH] tag identifies this service in shared terminal output -->
+  <property name="CONSOLE_LOG_PATTERN"
+            value="%clr(%d{HH:mm:ss.SSS}){faint} %clr(%5p) %clr([AUTH]){blue} %clr(%-40.40logger{36}){cyan} : %m%n${LOG_EXCEPTION_CONVERSION_WORD:-%wEx}"/>
+
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+
+  <!-- Application code: DEBUG → see service method calls, JWT operations, DB actions -->
+  <logger name="com.taskmgmt.auth"         level="DEBUG"/>
+
+  <!-- Spring Security: INFO → see authentication decisions without the verbose filter chain -->
+  <logger name="org.springframework.security" level="INFO"/>
+
+  <!-- Spring Web: DEBUG → see every incoming request (method, URI, handler matched) -->
+  <logger name="org.springframework.web"    level="DEBUG"/>
+
+  <!-- CommonsRequestLoggingFilter: DEBUG → see full request headers + body in logs -->
+  <logger name="org.springframework.web.filter.CommonsRequestLoggingFilter" level="DEBUG"/>
+
+  <!-- Hibernate SQL: set to DEBUG to print every SQL statement; leave INFO to suppress -->
+  <logger name="org.hibernate.SQL"          level="INFO"/>
+  <logger name="org.hibernate.type"         level="INFO"/>
+
+  <!-- Root logger: INFO catches everything else (Tomcat, HikariCP, etc.) -->
+  <root level="INFO">
+    <appender-ref ref="CONSOLE"/>
+  </root>
+
+</configuration>
